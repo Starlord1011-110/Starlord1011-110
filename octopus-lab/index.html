@@ -128,7 +128,7 @@
 
           <div id="text-panel" hidden>
             <label for="code" class="editor-instructions">Write one command per line. Changes are saved when you run the program or switch back to blocks.</label>
-            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="code-error"></textarea>
+            <textarea id="code" placeholder="move right&#10;move right" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="code-error"></textarea>
             <p id="code-error" class="code-error" role="alert"></p>
             <details class="reference" open>
               <summary>Command reference</summary>
@@ -151,6 +151,7 @@ say "Hello!"</pre>
             </details>
           </div>
 
+          <div class="mobile-run"><button id="mobile-run" class="primary">▶ Run program</button></div>
           <div class="editor-footer">
             <span id="block-count" class="muted"></span>
             <div>

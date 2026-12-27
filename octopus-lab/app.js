@@ -54,6 +54,7 @@
     try {
       localStorage.setItem(STORAGE, JSON.stringify({
         lesson: state.lesson,
+        mode: state.mode,
         completed: [...state.completed],
         drafts: state.drafts,
         sandbox: state.sandbox,
@@ -392,7 +393,14 @@
       if (field === 'text') b[field] = input.value;
       else b[field] = input.value.trim() === '' ? null : Number(input.value);
       // Keep stored values valid for reloading; execution reports invalid numbers.
-      if (b[field] === null) b[field] = field === 'count' ? 0 : 101;
+      if (b[field] === null) {
+        b[field] = field === 'count' ? 0 : 101;
+        changed();
+        setFeedback(field === 'count'
+          ? 'Enter a repeat count from 1 to 20. The empty value was set to 0.'
+          : 'Enter a score value from −100 to 100. The empty value was set to 101.', 'error');
+        return;
+      }
       changed();
     });
     return input;
@@ -809,6 +817,8 @@
 
   function canLeave() {
     if (syncText()) return true;
+    $('code').focus();
+    $('code').scrollIntoView({ block: 'center', behavior: 'smooth' });
     return false;
   }
 
@@ -831,6 +841,7 @@
       }
     }
     state.mode = mode;
+    save();
     document.querySelectorAll('[data-mode]').forEach(b => {
       const active = b.dataset.mode === mode;
       b.classList.toggle('active', active);
@@ -855,6 +866,12 @@
 
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   $('run').addEventListener('click', runProgram);
+  $('mobile-run').addEventListener('click', () => {
+    if (!state.run || !state.run.playing) {
+      runProgram();
+      $('stage').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  });
   $('step').addEventListener('click', stepProgram);
   $('reset-stage').addEventListener('click', () => {
     resetRun();
@@ -865,6 +882,8 @@
   $('code').addEventListener('input', () => {
     state.textDirty = true;
     $('code-error').textContent = '';
+    $('block-count').textContent = 'Text changes not yet applied';
+    $('undo').disabled = false;
     resetRun();
     setFeedback('Text changed. Run the program to apply and test your changes.');
   });
@@ -886,13 +905,13 @@
   $('clear').addEventListener('click', () => replaceProgram([]));
   $('restart-lesson').addEventListener('click', () => {
     const l = current();
-    replaceProgram(l.sandbox ? [] : l.starter());
-    if (l.sandbox) {
-      replaceProgram([E.make('say'), E.make('repeat', { count: 2, body: [E.make('move', { dir: 'up' })] })]);
-    }
+    replaceProgram(l.sandbox
+      ? [E.make('say'), E.make('repeat', { count: 2, body: [E.make('move', { dir: 'up' })] })]
+      : l.starter());
   });
   $('hint').addEventListener('click', () => {
     $('help-text').textContent = current().hint;
+    $('hint').hidden = true;
     $('solution').hidden = false;
   });
   $('solution').addEventListener('click', () => {
@@ -936,4 +955,5 @@
   renderPalette();
   renderSound();
   loadCurrent();
+  if (saved.mode === 'sandbox' || saved.mode === 'play') setMode(saved.mode);
 })();
