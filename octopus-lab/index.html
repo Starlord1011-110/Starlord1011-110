@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Octopus Lab — Coding Practice</title>
+  <link rel="icon" href="assets/octopus-a.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="arcade.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon"><img src="assets/octopus-a.svg" alt=""></span>
+      <div><strong>Octopus Lab</strong><span>Learn to code under the sea</span></div>
+    </div>
+    <nav aria-label="Main">
+      <button data-mode="lessons" class="nav active" aria-current="page">Lessons</button>
+      <button data-mode="sandbox" class="nav">Sandbox</button>
+      <button data-mode="play" class="nav">Play game</button>
+    </nav>
+    <button id="sound" class="sound" aria-pressed="false">Sound off</button>
+  </header>
+
+  <main>
+    <section id="lab" aria-label="Coding practice">
+      <div class="intro">
+        <div>
+          <p class="eyebrow" id="intro-eyebrow">YOUR UNDERWATER CODING PRACTICE</p>
+          <h1 id="intro-title">Teach the octopus to swim.</h1>
+          <p id="intro-text">Build a program, run it, and help the octopus collect fish while avoiding divers.</p>
+        </div>
+        <div class="progress-card" id="progress-card">
+          <div><span>Lessons completed</span><strong id="progress-text">0 / 8</strong></div>
+          <div class="progress"><span id="progress-bar"></span></div>
+        </div>
+      </div>
+
+      <div class="lesson-strip" id="lesson-strip" aria-label="Lessons"></div>
+
+      <div class="workspace">
+        <div class="left-column">
+          <section class="card challenge">
+            <div class="challenge-head">
+              <span class="tag" id="concept">Sequences</span>
+              <span id="lesson-number" class="muted"></span>
+            </div>
+            <h2 id="lesson-title"></h2>
+            <p id="lesson-description"></p>
+            <div class="goal"><span class="goal-icon" aria-hidden="true">◎</span><p id="lesson-task"></p></div>
+          </section>
+
+          <section class="card stage-card">
+            <div class="stage-toolbar">
+              <div class="stats">
+                <span><b id="score">0</b> points</span>
+                <span><b id="fish-count">0 / 1</b> fish</span>
+              </div>
+              <div id="map-tabs" class="map-tabs" aria-label="Test maps"></div>
+            </div>
+            <div id="stage" class="stage" aria-label="Underwater coding grid">
+              <div id="grid" class="grid"></div>
+              <div id="sprites" class="sprites"></div>
+              <div id="octopus" class="sprite octopus"><img src="assets/octopus-a.svg" alt="Octopus"></div>
+              <div id="speech" class="speech" hidden></div>
+            </div>
+
+            <div id="map-editor" class="map-editor" hidden>
+              <span>Edit map:</span>
+              <div class="brushes" role="group" aria-label="Map editing tools">
+                <button data-brush="F" class="active" aria-pressed="true">Fish</button>
+                <button data-brush="D" aria-pressed="false">Diver</button>
+                <button data-brush="O" aria-pressed="false">Octopus</button>
+                <button data-brush="C" aria-pressed="false">Crab</button>
+                <button data-brush="." aria-pressed="false">Erase</button>
+              </div>
+              <button id="reset-map" class="text-button">Reset map</button>
+            </div>
+
+            <div class="run-controls">
+              <div class="run-buttons">
+                <button id="run" class="primary">▶ Run program</button>
+                <button id="step" class="secondary">Step</button>
+                <button id="reset-stage" class="secondary">Reset</button>
+              </div>
+              <label class="speed">Speed
+                <select id="speed">
+                  <option value="850">Slow</option>
+                  <option value="450" selected>Normal</option>
+                  <option value="120">Fast</option>
+                </select>
+              </label>
+            </div>
+            <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+            <button id="next-lesson" class="primary next" hidden>Next lesson →</button>
+          </section>
+
+          <section class="card help-card">
+            <img src="assets/crab-a.svg" alt="">
+            <div class="help-content">
+              <strong id="help-title">Need a hint from the crab?</strong>
+              <p id="help-text">Take your time and experiment. You can change your program and run it again.</p>
+              <div class="help-actions">
+                <button id="hint" class="text-button">Show hint</button>
+                <button id="solution" class="text-button" hidden>Show solution</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card editor" aria-label="Program editor">
+          <div class="editor-head">
+            <h2>Your program</h2>
+            <div class="segmented" role="group" aria-label="Editor view">
+              <button id="blocks-tab" class="active" aria-pressed="true">Blocks</button>
+              <button id="text-tab" aria-pressed="false">Text</button>
+            </div>
+          </div>
+
+          <div id="blocks-panel">
+            <p class="editor-instructions">Choose where to add blocks, then select a block below. You can also drag blocks to rearrange them.</p>
+            <div class="palette" id="palette" aria-label="Available blocks"></div>
+            <div class="insertion-status" id="insertion-status"></div>
+            <div class="program" id="program"></div>
+          </div>
+
+          <div id="text-panel" hidden>
+            <label for="code" class="editor-instructions">Write one command per line. Changes are saved when you run the program or switch back to blocks.</label>
+            <textarea id="code" placeholder="move right&#10;move right" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="code-error"></textarea>
+            <p id="code-error" class="code-error" role="alert"></p>
+            <details class="reference" open>
+              <summary>Command reference</summary>
+              <pre>move up | down | left | right
+repeat 3
+  move right
+end
+repeat until crab
+  move right
+end
+if fish above
+  move up
+else
+  move right
+end
+set score to 0
+change score by 5
+say "Hello!"</pre>
+              <p>Use one direction in each <code>move</code> command. Conditions check for <code>fish</code> or <code>diver</code> in the adjacent tile: <code>above</code>, <code>below</code>, <code>left</code>, or <code>right</code>.</p>
+            </details>
+          </div>
+
+          <div class="mobile-run"><button id="mobile-run" class="primary">▶ Run program</button></div>
+          <div class="editor-footer">
+            <span id="block-count" class="muted"></span>
+            <div>
+              <button id="undo" class="text-button">Undo</button>
+              <button id="clear" class="text-button">Clear</button>
+              <button id="restart-lesson" class="text-button">Restore starter</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="play" hidden aria-label="Play game">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">OCTOPUS EATS FISH</p>
+          <h1>Practice your swimming.</h1>
+          <p>Eat fish to earn 5 points and avoid divers, who take away 10. Reach 50 points to win.</p>
+        </div>
+        <div class="progress-card">
+          <div><span>Best score in this mode</span><strong id="best-score">0</strong></div>
+        </div>
+      </div>
+      <div class="play-layout">
+        <section class="card play-card">
+          <div class="stage-toolbar">
+            <div class="stats">
+              <span><b id="play-score">0</b> / 50 points</span>
+              <span id="play-lives">3 lives</span>
+            </div>
+            <div class="run-buttons">
+              <button id="pause" class="secondary" disabled>Pause</button>
+              <button id="restart-game" class="secondary">Restart</button>
+            </div>
+          </div>
+          <div class="arcade-stage">
+            <canvas id="arcade" width="960" height="720" tabindex="0" aria-label="Underwater game. Move with arrow keys, WASD, mouse, or touch."></canvas>
+            <div id="game-overlay" class="game-overlay">
+              <img src="assets/octopus-a.svg" alt="">
+              <h2 id="game-title">Ready to dive?</h2>
+              <p id="game-message">Collect fish and stay away from the divers.</p>
+              <button id="start-game" class="primary">Start game</button>
+            </div>
+          </div>
+          <div class="touch-controls" aria-label="Movement controls">
+            <button data-dir="left" aria-label="Move left">←</button>
+            <button data-dir="up" aria-label="Move up">↑</button>
+            <button data-dir="down" aria-label="Move down">↓</button>
+            <button data-dir="right" aria-label="Move right">→</button>
+          </div>
+        </section>
+        <aside class="card play-settings">
+          <h2>Choose your pace</h2>
+          <fieldset>
+            <legend>Difficulty</legend>
+            <label class="difficulty"><input type="radio" name="difficulty" value="relaxed" checked><span><strong>Relaxed</strong><small>Slow movement and unlimited lives. Good for learning the controls.</small></span></label>
+            <label class="difficulty"><input type="radio" name="difficulty" value="normal"><span><strong>Normal</strong><small>A steady pace with three lives.</small></span></label>
+            <label class="difficulty"><input type="radio" name="difficulty" value="hard"><span><strong>Challenging</strong><small>Faster fish and more divers. Three lives.</small></span></label>
+          </fieldset>
+          <label class="checkbox"><input type="checkbox" id="divers-toggle" checked> Include divers</label>
+          <h3>Controls</h3>
+          <ul class="controls-list">
+            <li><strong>Arrow keys or WASD</strong><span>Swim in any direction.</span></li>
+            <li><strong>Mouse or touch</strong><span>Move the pointer over the game, or drag on the screen.</span></li>
+            <li><strong>P or Escape</strong><span>Pause or resume.</span></li>
+          </ul>
+          <p class="muted small">Changing the difficulty or diver setting restarts the round.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>Based on your Scratch project, <span>Octopus eats fish</span>. Progress is saved in this browser.</footer>
+</body>
+</html>
