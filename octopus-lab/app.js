@@ -633,6 +633,7 @@
     const running = state.run && state.run.playing;
     $('run').textContent = running ? 'Ⅱ Pause' : (state.run && !state.run.done ? '▶ Continue' : '▶ Run program');
     $('step').disabled = !!running;
+    $('mobile-run').textContent = running ? 'Ⅱ Pause' : (state.run && !state.run.done ? '▶ Continue' : '▶ Run program');
   }
 
   function beginRun() {
@@ -867,8 +868,9 @@
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   $('run').addEventListener('click', runProgram);
   $('mobile-run').addEventListener('click', () => {
-    if (!state.run || !state.run.playing) {
-      runProgram();
+    const wasPlaying = state.run && state.run.playing;
+    runProgram();
+    if (!wasPlaying && state.run && state.run.playing) {
       $('stage').scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   });
@@ -910,8 +912,11 @@
       : l.starter());
   });
   $('hint').addEventListener('click', () => {
-    $('help-text').textContent = current().hint;
-    $('hint').hidden = true;
+    state.hint = state.hint ? 0 : 1;
+    $('help-text').textContent = state.hint
+      ? current().hint
+      : 'Take your time and experiment. You can change your program and run it again.';
+    $('hint').textContent = state.hint ? 'Hide hint' : 'Show hint';
     $('solution').hidden = false;
   });
   $('solution').addEventListener('click', () => {

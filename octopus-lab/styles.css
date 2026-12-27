@@ -266,3 +266,17 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px
   .icon-button { width: 36px; height: 36px; }
   .block-input { min-height: 34px; }
 }
+@media (max-width: 600px) {
+  .game-overlay { padding: 12px 16px; width: calc(100% - 32px); }
+  .game-overlay > img { display: none; }
+  .game-overlay h2 { font-size: 23px; margin-bottom: 6px; }
+  .game-overlay p { font-size: 13px; margin-bottom: 12px; }
+  .game-overlay .primary { padding: 10px 20px; font-size: 14px; }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .nav, .sound, .primary, .secondary, .speed select,
+  .palette-block, .segmented button, .insert-slot, .map-tab,
+  .brushes button, .text-button { min-height: 44px; }
+  .icon-button { width: 40px; height: 40px; }
+  .block-input { min-height: 40px; }
+}
